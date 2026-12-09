@@ -20,7 +20,7 @@
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MILESTONES = [100, 500, 1000, 5000, 10000];
-const DISPLAY_OFFSET = 379;
+const DISPLAY_OFFSET = 679;
 
 function doPost(e) {
   try {
@@ -46,6 +46,11 @@ function doPost(e) {
 
     // 3b. Country code - 2 uppercase letters only
     const rawCountry = (params.country || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+
+    // 3c. How far the visitor got with the pact demo before signing up - one of four known values
+    const DEMO_STAGES = ['none', 'watched', 'played', 'won'];
+    const sentDemo = (params.demo || '').toLowerCase();
+    const rawDemo = DEMO_STAGES.indexOf(sentDemo) !== -1 ? sentDemo : 'none';
 
     // 4. reCAPTCHA verification (optional - skip if token missing)
     if (params.captcha_token) {
@@ -83,7 +88,8 @@ function doPost(e) {
       // 6. All checks passed - write directly to next row (faster than appendRow)
       const now = new Date();
       const newRow = lastRow + 1;
-      sheet.getRange(newRow, 1, 1, 4).setValues([[email, now.toISOString(), rawRef, rawCountry]]);
+      if (!sheet.getRange(1, 5).getValue()) sheet.getRange(1, 5).setValue('Demo');
+      sheet.getRange(newRow, 1, 1, 5).setValues([[email, now.toISOString(), rawRef, rawCountry, rawDemo]]);
       totalSignups = newRow - 1;
 
       // Queue email notification for async sending via keepWarm trigger

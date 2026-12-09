@@ -9,3 +9,5 @@ dist/
 tailwindcss-macos-arm64
 .claude/
 note.md
+demo.html
+demo-v2.html
